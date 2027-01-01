@@ -1,4 +1,4 @@
-import * as K from "./konfiguracja.js?v=3";
+import * as K from "./konfiguracja.js?v=4";
 
 const $ = (id) => document.getElementById(id);
 
@@ -128,17 +128,39 @@ const podglad = $("podglad");
 const por = $("porownanie");
 const imgKolor = $("img-kolor");
 const imgOryg = $("img-oryginal");
-const suwak = $("suwak");
+const suwak = $("suwak"); // <input type="range"> pod zdjęciem
 let biezacy = -1;
 let token = 0;
 let poz = 50;
 let ciagniecie = false;
+let animacja = 0;
 
 function ustawPoz(p) {
   poz = Math.max(0, Math.min(100, p));
   por.style.setProperty("--poz", poz + "%");
-  suwak.setAttribute("aria-valuenow", Math.round(poz));
+  suwak.value = poz;
 }
+
+// Płynny przejazd linii podziału (i uchwytu pod zdjęciem)
+function przesun(od, doPoz, ms = 900) {
+  cancelAnimationFrame(animacja);
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return ustawPoz(doPoz);
+  const t0 = performance.now();
+  const krok = (t) => {
+    const x = Math.min(1, (t - t0) / ms);
+    const e = x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+    ustawPoz(od + (doPoz - od) * e);
+    if (x < 1) animacja = requestAnimationFrame(krok);
+  };
+  animacja = requestAnimationFrame(krok);
+}
+
+suwak.addEventListener("input", () => {
+  cancelAnimationFrame(animacja);
+  ustawPoz(+suwak.value);
+});
+// po przeciągnięciu myszką oddaj strzałki do zmiany zdjęć
+suwak.addEventListener("pointerup", () => suwak.blur());
 
 function pozZKursora(x) {
   const r = por.getBoundingClientRect();
@@ -148,7 +170,7 @@ function pozZKursora(x) {
 por.addEventListener("pointerdown", (e) => {
   if (e.button !== 0) return;
   ciagniecie = true;
-  por.classList.remove("animuj");
+  cancelAnimationFrame(animacja);
   por.setPointerCapture(e.pointerId);
   pozZKursora(e.clientX);
 });
@@ -157,26 +179,17 @@ const koniec = () => (ciagniecie = false);
 por.addEventListener("pointerup", koniec);
 por.addEventListener("pointercancel", koniec);
 
-suwak.addEventListener("keydown", (e) => {
-  const krok = e.shiftKey ? 1 : 5;
-  const mapa = { ArrowLeft: poz - krok, ArrowRight: poz + krok, Home: 0, End: 100 };
-  if (e.key in mapa) {
-    e.preventDefault();
-    e.stopPropagation();
-    por.classList.remove("animuj");
-    ustawPoz(mapa[e.key]);
-  }
-});
-
 function dopasujRozmiar() {
   if (!imgKolor.naturalWidth) return;
   const r = imgKolor.naturalWidth / imgKolor.naturalHeight;
   const maly = innerWidth <= 640;
-  const maxW = innerWidth - (maly ? 24 : 180);
-  const maxH = innerHeight - (maly ? 150 : 136);
+  const maxW = innerWidth - (maly ? 44 : 180);
+  const maxH = innerHeight - (maly ? 150 : 136) - 58; // 58 = suwak pod zdjęciem
   const w = Math.min(maxW, maxH * r);
   por.style.width = Math.round(w) + "px";
   por.style.height = Math.round(w / r) + "px";
+  // pasek szerszy o średnicę uchwytu, żeby środek uchwytu był dokładnie pod linią na zdjęciu
+  $("suwak-pasek").style.width = Math.round(w) + 44 + "px";
 }
 addEventListener("resize", dopasujRozmiar);
 
@@ -198,7 +211,7 @@ async function pokazZdjecie(i) {
   $("podglad-nastepne").disabled = i === zdjecia.length - 1;
 
   por.classList.add("wczytywanie");
-  por.classList.remove("animuj");
+  cancelAnimationFrame(animacja);
   try {
     await Promise.all([
       wczytajObraz(imgKolor, adres.pelne(id, true)),
@@ -216,10 +229,7 @@ async function pokazZdjecie(i) {
   // Płynne odsłonięcie koloru: start od samego oryginału, przejazd do połowy
   ustawPoz(100);
   por.classList.remove("wczytywanie");
-  void por.offsetWidth;
-  por.classList.add("animuj");
-  ustawPoz(50);
-  setTimeout(() => moj === token && por.classList.remove("animuj"), 950);
+  przesun(100, 50);
 
   // Dociągnij sąsiednie zdjęcia w tle
   for (const j of [i + 1, i - 1]) {
@@ -240,6 +250,7 @@ function otworz(i) {
 }
 function ukryj() {
   token++;
+  cancelAnimationFrame(animacja);
   podglad.hidden = true;
   document.body.style.overflow = "";
   imgKolor.removeAttribute("src");
@@ -259,6 +270,7 @@ podglad.addEventListener("click", (e) => e.target === podglad && zamknij());
 
 document.addEventListener("keydown", (e) => {
   if (podglad.hidden) return;
+  if (e.target === suwak && e.key.startsWith("Arrow")) return; // strzałki sterują suwakiem
   if (e.key === "Escape") zamknij();
   else if (e.key === "ArrowLeft" && biezacy > 0) pokazZdjecie(biezacy - 1);
   else if (e.key === "ArrowRight" && biezacy < zdjecia.length - 1) pokazZdjecie(biezacy + 1);

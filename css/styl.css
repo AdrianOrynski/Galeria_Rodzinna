@@ -378,15 +378,19 @@ main {
 .podglad__strzalka--prawo { grid-column: 3; grid-row: 2; }
 
 /* ---------- Porównanie (suwak) ---------- */
-.porownanie {
-  --poz: 50%;
-  --ramka: 12px;
+.scena {
   grid-column: 2;
   grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+.porownanie {
+  --poz: 50%;
   position: relative;
   background: #000;
-  /* biały margines odbitki */
-  box-shadow: 0 0 0 var(--ramka) var(--odbitka), 0 30px 80px rgba(0, 0, 0, 0.7);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7);
   touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
@@ -401,43 +405,20 @@ main {
   pointer-events: none;
 }
 .porownanie__oryginal { clip-path: inset(0 calc(100% - var(--poz)) 0 0); }
-.porownanie.animuj .porownanie__oryginal { transition: clip-path 0.9s cubic-bezier(.65,0,.35,1); }
-.porownanie.animuj .suwak { transition: left 0.9s cubic-bezier(.65,0,.35,1); }
 .porownanie.wczytywanie img { opacity: 0; }
 
-.suwak {
+/* cienka linia podziału na zdjęciu */
+.porownanie__linia {
   position: absolute;
   top: 0;
   bottom: 0;
   left: var(--poz);
   width: 2px;
   margin-left: -1px;
-  background: var(--odbitka);
-  box-shadow: 0 0 6px rgba(0, 0, 0, 0.6);
-  outline: none;
+  background: rgba(246, 241, 228, 0.85);
+  box-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
 }
-.suwak__uchwyt {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  width: 48px;
-  height: 48px;
-  transform: translate(-50%, -50%);
-  background: var(--szum-skora), radial-gradient(circle at 35% 30%, #6a4329, #3a2216);
-  border: 2px solid var(--zloto);
-  border-radius: 50%;
-  color: var(--zloto-jasne);
-  font-size: 1.25rem;
-  line-height: 1;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
-  transition: transform 0.15s;
-}
-.porownanie:active .suwak__uchwyt { transform: translate(-50%, -50%) scale(1.1); }
-.suwak:focus-visible .suwak__uchwyt { outline: 3px solid var(--zloto-jasne); outline-offset: 3px; }
 
 .porownanie__ladowanie {
   position: absolute;
@@ -447,7 +428,57 @@ main {
   display: none;
 }
 .porownanie.wczytywanie .porownanie__ladowanie { display: block; }
-.porownanie.wczytywanie .suwak { opacity: 0; }
+.porownanie.wczytywanie .porownanie__linia { opacity: 0; }
+
+/* suwak pod zdjęciem */
+.suwak {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  max-width: 100vw;
+}
+.suwak input {
+  --uchwyt: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'><circle cx='22' cy='22' r='20' fill='%233a2216' stroke='%23d2ad6c' stroke-width='2.5'/><path d='M18 15l-6 7 6 7M26 15l6 7-6 7' fill='none' stroke='%23f0d79f' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.suwak input::-webkit-slider-runnable-track {
+  height: 3px;
+  background: rgba(210, 173, 108, 0.55);
+  border-radius: 2px;
+}
+.suwak input::-moz-range-track {
+  height: 3px;
+  background: rgba(210, 173, 108, 0.55);
+  border-radius: 2px;
+}
+.suwak input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 44px;
+  height: 44px;
+  margin-top: -20.5px;
+  background: var(--uchwyt) center / contain no-repeat;
+  border: 0;
+  border-radius: 50%;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
+}
+.suwak input::-moz-range-thumb {
+  width: 44px;
+  height: 44px;
+  background: var(--uchwyt) center / contain no-repeat;
+  border: 0;
+  border-radius: 50%;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
+}
+.suwak input:focus { outline: none; }
+.suwak input:focus-visible::-webkit-slider-thumb { outline: 3px solid var(--zloto-jasne); outline-offset: 2px; }
+.suwak input:focus-visible::-moz-range-thumb { outline: 3px solid var(--zloto-jasne); outline-offset: 2px; }
 
 /* ---------- Telefon ---------- */
 @media (max-width: 640px) {
@@ -460,7 +491,7 @@ main {
   .fotka__podpis { font-size: 1.05rem; }
 
   .podglad { grid-template-columns: 1fr; grid-template-rows: 60px 1fr 70px; }
-  .porownanie { grid-column: 1; --ramka: 7px; }
+  .scena { grid-column: 1; }
   .podglad__strzalka--lewo, .podglad__strzalka--prawo { grid-column: 1; grid-row: 3; }
   .podglad__strzalka--lewo { transform: translateX(-60px); }
   .podglad__strzalka--prawo { transform: translateX(60px); }
