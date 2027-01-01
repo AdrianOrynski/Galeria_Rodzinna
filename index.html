@@ -8,14 +8,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styl.css">
+  <link rel="stylesheet" href="css/styl.css?v=3">
 </head>
 <body>
-  <div class="konto" id="konto" hidden>
-    <span id="konto-email"></span>
-    <button class="link" id="wyloguj" type="button">wyloguj</button>
-  </div>
-
   <header class="okladka">
     <div class="tabliczka">
       <span class="tabliczka__ozdoba" aria-hidden="true">❦</span>
@@ -29,30 +24,6 @@
     <!-- Ładowanie -->
     <section class="ekran" id="ekran-ladowanie">
       <div class="kolko" aria-label="Ładowanie"></div>
-    </section>
-
-    <!-- Logowanie -->
-    <section class="ekran" id="ekran-logowanie" hidden>
-      <form class="etykieta-papier" id="formularz-logowania">
-        <h2>Zaloguj się</h2>
-        <p>Podaj adres e-mail. Wyślemy na niego link, który Cię zaloguje. Nie potrzebujesz hasła.</p>
-        <label class="pole">
-          <span>Adres e-mail</span>
-          <input type="email" id="email" required autocomplete="email" placeholder="imie@przyklad.pl">
-        </label>
-        <button class="przycisk" type="submit" id="wyslij-link">Wyślij link</button>
-        <p class="komunikat" id="komunikat-logowania" role="status"></p>
-      </form>
-    </section>
-
-    <!-- Czeka na akceptację -->
-    <section class="ekran" id="ekran-oczekiwanie" hidden>
-      <div class="etykieta-papier">
-        <h2>Prośba o dostęp wysłana</h2>
-        <p>Jesteś zalogowany jako <strong id="oczekiwanie-email"></strong>, ale ten adres nie ma jeszcze dostępu do zdjęć.</p>
-        <p>Administrator galerii zobaczy Twoją prośbę. Gdy ją zaakceptuje, odśwież tę stronę.</p>
-        <button class="przycisk" type="button" id="sprawdz-ponownie">Sprawdź ponownie</button>
-      </div>
     </section>
 
     <!-- Galeria -->
@@ -87,10 +58,8 @@
     <div class="porownanie" id="porownanie">
       <img class="porownanie__kolor" id="img-kolor" alt="Zdjęcie w kolorze" draggable="false">
       <img class="porownanie__oryginal" id="img-oryginal" alt="Oryginał czarno-biały" draggable="false">
-      <span class="metka metka--lewo">oryginał</span>
-      <span class="metka metka--prawo">w kolorze</span>
       <div class="suwak" id="suwak" role="slider" tabindex="0"
-           aria-label="Suwak porównania" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+           aria-label="Suwak porównania: w lewo oryginał, w prawo kolor" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
         <div class="suwak__uchwyt"><span>‹</span><span>›</span></div>
       </div>
       <div class="kolko porownanie__ladowanie"></div>
@@ -99,26 +68,8 @@
     <button class="ikona podglad__strzalka podglad__strzalka--prawo" id="podglad-nastepne" type="button" aria-label="Następne zdjęcie">›</button>
 
     <p class="podglad__pomoc">Przeciągnij suwak · ← → zmiana zdjęcia · Esc zamyka</p>
-
-    <aside class="komentarze" aria-label="Komentarze do zdjęcia">
-      <h3>Wspomnienia i komentarze</h3>
-      <ol class="komentarze__lista" id="lista-komentarzy"></ol>
-      <p class="komentarze__pusto" id="komentarze-pusto" hidden>Nikt jeszcze nic nie napisał. Może wiesz, kto jest na zdjęciu albo gdzie je zrobiono?</p>
-      <p class="komunikat" id="komunikat-komentarza" role="status"></p>
-      <form class="komentarze__formularz" id="formularz-komentarza">
-        <label class="pole">
-          <span>Podpis</span>
-          <input type="text" id="komentarz-autor" maxlength="60" required placeholder="Twoje imię" autocomplete="given-name">
-        </label>
-        <label class="pole">
-          <span>Komentarz</span>
-          <textarea id="komentarz-tresc" maxlength="1000" rows="3" required placeholder="Kogo rozpoznajesz? Gdzie to było?"></textarea>
-        </label>
-        <button class="przycisk" type="submit">Dodaj komentarz</button>
-      </form>
-    </aside>
   </div>
 
-  <script type="module" src="js/aplikacja.js"></script>
+  <script type="module" src="js/aplikacja.js?v=3"></script>
 </body>
 </html>

@@ -1,11 +1,11 @@
 # Galeria Rodzinna
 
-Prywatna galeria starych fotografii w stylu albumu rodzinnego. Obok każdego czarno-białego
-oryginału leży jego pokolorowana wersja, a suwak pozwala płynnie porównać jedno z drugim.
+Galeria starych fotografii w stylu albumu rodzinnego. Obok każdego czarno-białego oryginału
+leży jego pokolorowana wersja, a suwak pozwala płynnie porównać jedno z drugim.
 
-Strona jest statyczna i działa na **GitHub Pages**. Zdjęcia są przechowywane w prywatnym
-magazynie **Supabase**, więc **nie ma ich w repozytorium**, a oglądać je mogą tylko osoby
-zatwierdzone przez administratora.
+Strona jest statyczna i działa na **GitHub Pages**. Zdjęcia leżą w magazynie **Supabase**,
+więc **nie ma ich w repozytorium**. Galerię może oglądać każdy, kto ma link, bez logowania.
+Strona nie jest indeksowana przez wyszukiwarki (`noindex`).
 
 ## Możliwości
 
@@ -14,11 +14,6 @@ zatwierdzone przez administratora.
 - **Miniatury:** czarno-białe, po najechaniu myszką płynnie nabierają koloru.
 - **Porównanie suwakiem:** przeciąganie myszką lub palcem, obsługa klawiatury, przejście do
   poprzedniego i następnego zdjęcia.
-- **Komentarze:** zalogowani mogą pod każdym zdjęciem dopisać, kogo rozpoznają albo gdzie je
-  zrobiono, i usuwać swoje wpisy.
-- **Logowanie bez hasła:** link przychodzi e-mailem (magic link).
-- **Kontrola dostępu:** nowa osoba po pierwszym logowaniu trafia na listę oczekujących,
-  a administrator zatwierdza ją jednym kliknięciem.
 - **Albumy i podpisy:** albumy tworzą się według pierwszej litery nazwy pliku, podpisy pod
   zdjęciami są opcjonalne.
 - **Różne ekrany:** strona działa na komputerze i na telefonie.
@@ -27,29 +22,22 @@ zatwierdzone przez administratora.
 ## Jak to działa
 
 ```
- Przeglądarka ──► GitHub Pages          (index.html, css, js – publiczne)
+ Przeglądarka ──► GitHub Pages        index.html, css, js
       │
-      └────────► Supabase
-                   ├─ Auth              logowanie linkiem z e-maila
-                   ├─ Tabela dostep     kto jest zatwierdzony
-                   ├─ Tabela komentarze komentarze pod zdjęciami
-                   └─ Storage zdjecia   prywatny magazyn zdjęć
-                                        (czytać może tylko zatwierdzony użytkownik;
-                                         strona dostaje tymczasowe, podpisane linki)
+      └────────► Supabase Storage    publiczny magazyn "zdjecia"
+                                       ├─ lista.json
+                                       ├─ pelne/
+                                       └─ miniatury/
 ```
-
-Klucz `anon` / `publishable` w `js/konfiguracja.js` jest **publiczny z założenia**.
-Dostępu do zdjęć pilnują reguły bezpieczeństwa (Row Level Security) z pliku
-`supabase/ustawienia.sql`, a nie tajność klucza.
 
 ## Struktura projektu
 
 ```
 index.html               strona
 css/styl.css             wygląd
-js/aplikacja.js          logowanie, galeria, suwak
-js/konfiguracja.js       adres i klucz Supabase, nazwy albumów
-supabase/ustawienia.sql  magazyn, tabela dostępu i reguły bezpieczeństwa
+js/aplikacja.js          galeria i suwak
+js/konfiguracja.js       adres projektu Supabase, nazwy albumów
+supabase/ustawienia.sql  utworzenie publicznego magazynu na zdjęcia
 narzedzia/miniatury.py   przygotowuje miniatury i listę zdjęć do wgrania
 ```
 
@@ -84,9 +72,8 @@ W Excelu zapisz go jako *CSV UTF-8*. Potem uruchom skrypt ponownie.
 ### 1. Supabase
 
 1. Załóż darmowe konto na <https://supabase.com> i utwórz nowy projekt.
-2. **SQL Editor → New query**: wklej zawartość `supabase/ustawienia.sql`, a w ostatnim
-   poleceniu podmień `TWOJ_EMAIL@example.com` na adres administratora. Uruchom przyciskiem **Run**.
-   *Podmień adres tylko w edytorze, nie zapisuj go w pliku w repozytorium.*
+2. **SQL Editor → New query**: wklej zawartość `supabase/ustawienia.sql` i uruchom
+   przyciskiem **Run**. Powstanie publiczny magazyn `zdjecia`.
 3. **Storage → zdjecia**: wgraj pliki tak, żeby powstał taki układ:
    ```
    zdjecia/
@@ -94,8 +81,8 @@ W Excelu zapisz go jako *CSV UTF-8*. Potem uruchom skrypt ponownie.
    ├── pelne/           wszystkie pliki z do_galerii_www_1500px/
    └── miniatury/       wszystkie pliki z do_wyslania/miniatury/
    ```
-4. **Project Settings → API Keys**: skopiuj *Project URL* i klucz *anon / publishable*
-   do `js/konfiguracja.js`. Nigdy nie używaj klucza `service_role` / `secret`.
+4. **Project Settings → General**: skopiuj *Project ID* i wpisz adres
+   `https://<Project ID>.supabase.co` w `js/konfiguracja.js`.
 
 ### 2. GitHub Pages
 
@@ -104,41 +91,14 @@ W Excelu zapisz go jako *CSV UTF-8*. Potem uruchom skrypt ponownie.
    **`main` / `(root)`**.
 3. Strona będzie dostępna pod `https://<login>.github.io/<repozytorium>/`.
 
-### 3. Adresy logowania
-
-W Supabase wejdź w **Authentication → URL Configuration**:
-- **Site URL**: adres strony z GitHub Pages
-- **Redirect URLs**: ten sam adres oraz `http://localhost:8000/` (do testów lokalnych)
-
-### 4. Poczta
-
-Wbudowana poczta Supabase wysyła linki tylko do członków projektu i z niskim limitem.
-Żeby linki docierały do innych osób, skonfiguruj własny serwer SMTP
-(**Authentication → Emails → SMTP Settings**), na przykład:
-
-| Usługa | Host | Port | Hasło |
-|--------|------|------|-------|
-| Gmail  | `smtp.gmail.com` | 465 | [hasło aplikacji](https://myaccount.google.com/apppasswords) (wymaga weryfikacji dwuetapowej) |
-
-W **Authentication → Emails → Templates** możesz przetłumaczyć treść e-maila z linkiem.
-
-## Zarządzanie dostępem
-
-Po pierwszym logowaniu adres użytkownika pojawia się w tabeli `dostep` z
-`zatwierdzony = false`, a użytkownik widzi komunikat o oczekującej prośbie.
-
-- **Przyznanie dostępu:** Supabase → **Table Editor → dostep**, zaznacz `zatwierdzony`.
-- **Odebranie dostępu:** odznacz `zatwierdzony` albo usuń wiersz.
-- **Usunięcie dowolnego komentarza:** **Table Editor → komentarze**, zaznacz wiersz i usuń.
-
 ## Uruchamianie lokalne
 
 ```bash
 python3 -m http.server 8000
 ```
 
-- <http://localhost:8000> to pełna wersja z logowaniem przez Supabase.
-- <http://localhost:8000/?demo> to podgląd bez Supabase, na zdjęciach z dysku
+- <http://localhost:8000> pokazuje zdjęcia z Supabase.
+- <http://localhost:8000/?demo> pokazuje zdjęcia z dysku, bez Supabase
   (działa tylko na `localhost`).
 
 ## Dodawanie zdjęć
@@ -147,12 +107,14 @@ python3 -m http.server 8000
 2. Uruchom `python3 narzedzia/miniatury.py`.
 3. W Supabase wgraj nowe pliki do `pelne/` i `miniatury/` oraz podmień `lista.json`.
 
+## Aktualizacja strony
+
+Przeglądarki przez kilka minut trzymają pliki strony w pamięci. Po każdej zmianie w CSS lub
+JS podnieś numer wersji `?v=…` w `index.html` (przy `styl.css` i `aplikacja.js`) oraz w
+pierwszej linii `js/aplikacja.js`, żeby odwiedzający od razu dostali nową wersję.
+
 ## Ograniczenia darmowego planu Supabase
 
 - 1 GB na pliki i 5 GB transferu miesięcznie.
 - Projekt usypia się po 7 dniach bez aktywności. Wybudza się go przyciskiem
   **Restore project** w panelu.
-
-## Plany
-
-- Powiadomienie e-mailem administratora o nowej prośbie o dostęp.
