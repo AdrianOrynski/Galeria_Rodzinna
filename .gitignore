@@ -1,0 +1,19 @@
+# Zdjęcia NIGDY nie trafiają do repozytorium – leżą w Supabase
+do_galerii_www_1500px/
+do_wyslania/
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.heic
+
+# Sekrety
+.env
+*.key
+
+# Śmieci systemowe
+Thumbs.db
+desktop.ini
+.DS_Store
+__pycache__/
+podpisy.csv

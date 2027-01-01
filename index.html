@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Galeria Rodzinna</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styl.css">
+</head>
+<body>
+  <div class="konto" id="konto" hidden>
+    <span id="konto-email"></span>
+    <button class="link" id="wyloguj" type="button">wyloguj</button>
+  </div>
+
+  <header class="okladka">
+    <div class="tabliczka">
+      <span class="tabliczka__ozdoba" aria-hidden="true">❦</span>
+      <h1>Galeria Rodzinna</h1>
+      <p>Dawne fotografie w kolorze</p>
+    </div>
+  </header>
+
+  <main>
+    <!-- Ładowanie -->
+    <section class="ekran" id="ekran-ladowanie">
+      <div class="kolko" aria-label="Ładowanie"></div>
+    </section>
+
+    <!-- Logowanie -->
+    <section class="ekran" id="ekran-logowanie" hidden>
+      <form class="etykieta-papier" id="formularz-logowania">
+        <h2>Zaloguj się</h2>
+        <p>Podaj adres e-mail. Wyślemy na niego link, który Cię zaloguje. Nie potrzebujesz hasła.</p>
+        <label class="pole">
+          <span>Adres e-mail</span>
+          <input type="email" id="email" required autocomplete="email" placeholder="imie@przyklad.pl">
+        </label>
+        <button class="przycisk" type="submit" id="wyslij-link">Wyślij link</button>
+        <p class="komunikat" id="komunikat-logowania" role="status"></p>
+      </form>
+    </section>
+
+    <!-- Czeka na akceptację -->
+    <section class="ekran" id="ekran-oczekiwanie" hidden>
+      <div class="etykieta-papier">
+        <h2>Prośba o dostęp wysłana</h2>
+        <p>Jesteś zalogowany jako <strong id="oczekiwanie-email"></strong>, ale ten adres nie ma jeszcze dostępu do zdjęć.</p>
+        <p>Administrator galerii zobaczy Twoją prośbę. Gdy ją zaakceptuje, odśwież tę stronę.</p>
+        <button class="przycisk" type="button" id="sprawdz-ponownie">Sprawdź ponownie</button>
+      </div>
+    </section>
+
+    <!-- Galeria -->
+    <section id="ekran-galeria" hidden>
+      <p class="wskazowka">
+        <span class="tylko-mysz">Najedź na zdjęcie, by zobaczyć je w kolorze. Kliknij, by porównać suwakiem.</span>
+        <span class="tylko-dotyk">Dotknij zdjęcia, by porównać oryginał z wersją w kolorze.</span>
+      </p>
+      <div id="albumy"></div>
+    </section>
+
+    <!-- Błąd -->
+    <section class="ekran" id="ekran-blad" hidden>
+      <div class="etykieta-papier">
+        <h2>Coś poszło nie tak</h2>
+        <p id="tresc-bledu"></p>
+        <button class="przycisk" type="button" onclick="location.reload()">Spróbuj ponownie</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Podgląd z suwakiem -->
+  <div class="podglad" id="podglad" hidden tabindex="-1" role="dialog" aria-modal="true" aria-label="Porównanie zdjęć">
+    <div class="podglad__pasek">
+      <span class="podglad__nazwa" id="podglad-nazwa"></span>
+      <span class="podglad__licznik" id="podglad-licznik"></span>
+      <button class="ikona" id="podglad-zamknij" type="button" aria-label="Zamknij (Esc)">✕</button>
+    </div>
+
+    <button class="ikona podglad__strzalka podglad__strzalka--lewo" id="podglad-poprzednie" type="button" aria-label="Poprzednie zdjęcie">‹</button>
+
+    <div class="porownanie" id="porownanie">
+      <img class="porownanie__kolor" id="img-kolor" alt="Zdjęcie w kolorze" draggable="false">
+      <img class="porownanie__oryginal" id="img-oryginal" alt="Oryginał czarno-biały" draggable="false">
+      <span class="metka metka--lewo">oryginał</span>
+      <span class="metka metka--prawo">w kolorze</span>
+      <div class="suwak" id="suwak" role="slider" tabindex="0"
+           aria-label="Suwak porównania" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+        <div class="suwak__uchwyt"><span>‹</span><span>›</span></div>
+      </div>
+      <div class="kolko porownanie__ladowanie"></div>
+    </div>
+
+    <button class="ikona podglad__strzalka podglad__strzalka--prawo" id="podglad-nastepne" type="button" aria-label="Następne zdjęcie">›</button>
+
+    <p class="podglad__pomoc">Przeciągnij suwak · ← → zmiana zdjęcia · Esc zamyka</p>
+  </div>
+
+  <script type="module" src="js/aplikacja.js"></script>
+</body>
+</html>
