@@ -1,4 +1,4 @@
-import * as K from "./konfiguracja.js?v=4";
+import * as K from "./konfiguracja.js?v=5";
 
 const $ = (id) => document.getElementById(id);
 
@@ -182,14 +182,23 @@ por.addEventListener("pointercancel", koniec);
 function dopasujRozmiar() {
   if (!imgKolor.naturalWidth) return;
   const r = imgKolor.naturalWidth / imgKolor.naturalHeight;
-  const maly = innerWidth <= 640;
-  const maxW = innerWidth - (maly ? 44 : 180);
-  const maxH = innerHeight - (maly ? 150 : 136) - 58; // 58 = suwak pod zdjęciem
+  const niski = innerHeight <= 520; // telefon w poziomie – musi zgadzać się z CSS
+  const maly = !niski && innerWidth <= 640;
+  const dotyk = matchMedia("(hover: none)").matches;
+  const u = niski ? 36 : 44; // średnica uchwytu suwaka
+  let maxW, maxH;
+  if (niski) {
+    maxW = innerWidth - 2 * 56 - u;
+    maxH = innerHeight - (u + 4) - 10;
+  } else {
+    maxW = innerWidth - (maly ? u : 180);
+    maxH = innerHeight - 60 - (maly ? 70 : dotyk ? 16 : 44) - (u + 14) - 16;
+  }
   const w = Math.min(maxW, maxH * r);
   por.style.width = Math.round(w) + "px";
   por.style.height = Math.round(w / r) + "px";
   // pasek szerszy o średnicę uchwytu, żeby środek uchwytu był dokładnie pod linią na zdjęciu
-  $("suwak-pasek").style.width = Math.round(w) + 44 + "px";
+  $("suwak-pasek").style.width = Math.round(w) + u + "px";
 }
 addEventListener("resize", dopasujRozmiar);
 

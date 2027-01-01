@@ -439,9 +439,10 @@ main {
 }
 .suwak input {
   --uchwyt: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'><circle cx='22' cy='22' r='20' fill='%233a2216' stroke='%23d2ad6c' stroke-width='2.5'/><path d='M18 15l-6 7 6 7M26 15l6 7-6 7' fill='none' stroke='%23f0d79f' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+  --u: 44px; /* średnica uchwytu */
   flex: 1;
   min-width: 0;
-  height: 44px;
+  height: var(--u);
   margin: 0;
   background: transparent;
   cursor: pointer;
@@ -460,17 +461,17 @@ main {
 }
 .suwak input::-webkit-slider-thumb {
   -webkit-appearance: none;
-  width: 44px;
-  height: 44px;
-  margin-top: -20.5px;
+  width: var(--u);
+  height: var(--u);
+  margin-top: calc((3px - var(--u)) / 2);
   background: var(--uchwyt) center / contain no-repeat;
   border: 0;
   border-radius: 50%;
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
 }
 .suwak input::-moz-range-thumb {
-  width: 44px;
-  height: 44px;
+  width: var(--u);
+  height: var(--u);
   background: var(--uchwyt) center / contain no-repeat;
   border: 0;
   border-radius: 50%;
@@ -506,4 +507,36 @@ main {
 @media (hover: none) {
   .tylko-mysz { display: none; }
   .tylko-dotyk { display: inline; }
+}
+
+/* Urządzenia dotykowe: bez podpowiedzi o klawiszach */
+@media (hover: none) {
+  .podglad__pomoc { display: none; }
+}
+
+/* Niskie ekrany (telefon w poziomie): tytuł i ✕ w rogach, zdjęcie na całą wysokość */
+@media (max-height: 520px) {
+  .podglad {
+    grid-template-columns: 56px 1fr 56px;
+    grid-template-rows: 1fr;
+  }
+  .podglad__pasek {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1;
+    height: 44px;
+    padding: 0 0.3rem 0 0.9rem;
+    pointer-events: none;
+  }
+  .podglad__pasek > * { pointer-events: auto; }
+  .podglad__nazwa { font-size: 1.35rem; }
+  .podglad__licznik { font-size: 0.9rem; }
+  .scena { grid-column: 2; grid-row: 1; gap: 4px; }
+  .podglad__strzalka--lewo, .podglad__strzalka--prawo { grid-row: 1; transform: none; }
+  .podglad__strzalka--lewo { grid-column: 1; }
+  .podglad__strzalka--prawo { grid-column: 3; }
+  .podglad__pomoc { display: none; }
+  .suwak input { --u: 36px; }
 }
