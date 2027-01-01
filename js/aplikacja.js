@@ -11,6 +11,8 @@ const DEMO =
 let sb = null;          // klient Supabase
 let zdjecia = [];       // [{ id: "A001", w: 912, h: 1500, podpis?: "..." }, ...]
 const cacheUrl = new Map(); // id -> { oryginal, kolor, kiedy }
+let mojEmail = "";          // adres zalogowanej osoby
+const liczbaKom = new Map(); // id zdjęcia -> liczba komentarzy
 
 // ---------------------------------------------------------------------
 // Ekrany
@@ -66,6 +68,45 @@ const zrodlo = DEMO
         if (error) throw error;
         if (data.some((d) => d.error)) throw new Error(`Brak pliku ${id}.jpg lub ${id}czat.jpg w folderze „${K.FOLDER_PELNE}”`);
         return { oryginal: data[0].signedUrl, kolor: data[1].signedUrl };
+      },
+    };
+
+// ---------------------------------------------------------------------
+// Komentarze: Supabase albo (lokalnie) pamięć przeglądarki
+// ---------------------------------------------------------------------
+const POLA_KOM = "id, zdjecie, autor, tresc, utworzono, email";
+const komentarzeApi = DEMO
+  ? {
+      _wszystkie() { return JSON.parse(localStorage.getItem("demo-komentarze") || "[]"); },
+      _zapisz(k) { localStorage.setItem("demo-komentarze", JSON.stringify(k)); },
+      async wszystkieId() { return this._wszystkie().map((k) => k.zdjecie); },
+      async lista(id) { return this._wszystkie().filter((k) => k.zdjecie === id); },
+      async dodaj(id, autor, tresc) {
+        const k = { id: Date.now(), zdjecie: id, autor, tresc, utworzono: new Date().toISOString(), email: mojEmail };
+        this._zapisz([...this._wszystkie(), k]);
+        return k;
+      },
+      async usun(kid) { this._zapisz(this._wszystkie().filter((k) => k.id !== kid)); },
+    }
+  : {
+      async wszystkieId() {
+        const { data, error } = await sb.from("komentarze").select("zdjecie").limit(10000);
+        if (error) throw error;
+        return data.map((k) => k.zdjecie);
+      },
+      async lista(id) {
+        const { data, error } = await sb.from("komentarze").select(POLA_KOM).eq("zdjecie", id).order("utworzono");
+        if (error) throw error;
+        return data;
+      },
+      async dodaj(id, autor, tresc) {
+        const { data, error } = await sb.from("komentarze").insert({ zdjecie: id, autor, tresc }).select(POLA_KOM).single();
+        if (error) throw error;
+        return data;
+      },
+      async usun(kid) {
+        const { error } = await sb.from("komentarze").delete().eq("id", kid);
+        if (error) throw error;
       },
     };
 
@@ -128,6 +169,7 @@ function ustawLogowanie() {
 
 async function sprawdzDostep(session) {
   const email = session.user.email.toLowerCase();
+  mojEmail = email;
   $("konto").hidden = false;
   $("konto-email").textContent = email;
 
@@ -163,6 +205,12 @@ async function wczytajGalerie() {
     return;
   }
   const urle = await zrodlo.miniatury(zdjecia.map((z) => z.id));
+  try {
+    liczbaKom.clear();
+    for (const id of await komentarzeApi.wszystkieId()) liczbaKom.set(id, (liczbaKom.get(id) || 0) + 1);
+  } catch (e) {
+    console.warn("Komentarze niedostępne:", e); // np. tabela jeszcze nie istnieje
+  }
 
   const grupy = new Map();
   zdjecia.forEach((z, i) => {
@@ -223,8 +271,27 @@ function utworzFotke(i, url) {
     podpis.textContent = z.podpis;
     b.append(podpis);
   }
+  const kom = document.createElement("span");
+  kom.className = "fotka__komentarze";
+  kom.dataset.id = z.id;
+  b.append(kom);
+  odswiezLicznik(z.id, kom);
+
   b.addEventListener("click", () => otworz(i));
   return b;
+}
+
+function komentarzyOdmiana(n) {
+  if (n === 1) return "komentarz";
+  const d = n % 10, s = n % 100;
+  return d >= 2 && d <= 4 && (s < 12 || s > 14) ? "komentarze" : "komentarzy";
+}
+
+function odswiezLicznik(id, el = document.querySelector(`.fotka__komentarze[data-id="${CSS.escape(id)}"]`)) {
+  if (!el) return;
+  const n = liczbaKom.get(id) || 0;
+  el.textContent = n ? `✎ ${n} ${komentarzyOdmiana(n)}` : "";
+  el.hidden = !n;
 }
 
 // ---------------------------------------------------------------------
@@ -279,9 +346,9 @@ suwak.addEventListener("keydown", (e) => {
 function dopasujRozmiar() {
   if (!imgKolor.naturalWidth) return;
   const r = imgKolor.naturalWidth / imgKolor.naturalHeight;
-  const maly = innerWidth <= 640;
-  const maxW = innerWidth - (maly ? 24 : 180);
-  const maxH = innerHeight - (maly ? 150 : 136);
+  const waski = innerWidth <= 1000; // komentarze pod zdjęciem zamiast z boku
+  const maxW = innerWidth - (waski ? 24 : 180 + 380);
+  const maxH = innerHeight - (waski ? 190 : 136);
   const w = Math.min(maxW, maxH * r);
   por.style.width = Math.round(w) + "px";
   por.style.height = Math.round(w / r) + "px";
@@ -304,6 +371,7 @@ async function pokazZdjecie(i) {
   $("podglad-licznik").textContent = `${i + 1} / ${zdjecia.length}`;
   $("podglad-poprzednie").disabled = i === 0;
   $("podglad-nastepne").disabled = i === zdjecia.length - 1;
+  pokazKomentarze(id, moj);
 
   por.classList.add("wczytywanie");
   por.classList.remove("animuj");
@@ -365,9 +433,115 @@ podglad.addEventListener("click", (e) => e.target === podglad && zamknij());
 
 document.addEventListener("keydown", (e) => {
   if (podglad.hidden) return;
+  if (e.target.closest?.("input, textarea")) {
+    if (e.key === "Escape") e.target.blur();
+    return; // podczas pisania strzałki przesuwają kursor w tekście
+  }
   if (e.key === "Escape") zamknij();
   else if (e.key === "ArrowLeft" && biezacy > 0) pokazZdjecie(biezacy - 1);
   else if (e.key === "ArrowRight" && biezacy < zdjecia.length - 1) pokazZdjecie(biezacy + 1);
+});
+
+// ---------------------------------------------------------------------
+// Panel komentarzy
+// ---------------------------------------------------------------------
+const listaKom = $("lista-komentarzy");
+const formKom = $("formularz-komentarza");
+const poleAutor = $("komentarz-autor");
+const poleTresc = $("komentarz-tresc");
+const komKom = $("komunikat-komentarza");
+const formatDaty = new Intl.DateTimeFormat("pl-PL", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
+
+poleAutor.value = localStorage.getItem("galeria-autor") || "";
+
+function elementKomentarza(k) {
+  const li = document.createElement("li");
+  li.className = "wpis";
+  const tresc = document.createElement("p");
+  tresc.className = "wpis__tresc";
+  tresc.textContent = k.tresc;
+  const stopka = document.createElement("div");
+  stopka.className = "wpis__stopka";
+  const kto = document.createElement("span");
+  kto.className = "wpis__autor";
+  kto.textContent = `– ${k.autor}`;
+  const kiedy = document.createElement("time");
+  kiedy.dateTime = k.utworzono;
+  kiedy.textContent = formatDaty.format(new Date(k.utworzono));
+  stopka.append(kto, kiedy);
+  if (k.email && k.email === mojEmail) {
+    const usun = document.createElement("button");
+    usun.type = "button";
+    usun.className = "link wpis__usun";
+    usun.textContent = "usuń";
+    usun.addEventListener("click", async () => {
+      if (!confirm("Usunąć ten komentarz?")) return;
+      try {
+        await komentarzeApi.usun(k.id);
+        li.remove();
+        liczbaKom.set(k.zdjecie, Math.max(0, (liczbaKom.get(k.zdjecie) || 1) - 1));
+        odswiezLicznik(k.zdjecie);
+        pokazPustoJesliTrzeba();
+      } catch (e) {
+        alert("Nie udało się usunąć: " + tlumaczBlad(e));
+      }
+    });
+    stopka.append(usun);
+  }
+  li.append(tresc, stopka);
+  return li;
+}
+
+function pokazPustoJesliTrzeba() {
+  $("komentarze-pusto").hidden = listaKom.children.length > 0;
+}
+
+async function pokazKomentarze(id, moj) {
+  listaKom.replaceChildren();
+  $("komentarze-pusto").hidden = true;
+  komKom.textContent = "Wczytywanie…";
+  komKom.className = "komunikat";
+  try {
+    const lista = await komentarzeApi.lista(id);
+    if (moj !== token) return;
+    listaKom.append(...lista.map(elementKomentarza));
+    liczbaKom.set(id, lista.length);
+    odswiezLicznik(id);
+    komKom.textContent = "";
+    pokazPustoJesliTrzeba();
+  } catch (e) {
+    if (moj !== token) return;
+    komKom.className = "komunikat blad";
+    komKom.textContent = "Nie udało się wczytać komentarzy: " + tlumaczBlad(e);
+  }
+}
+
+formKom.addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const id = zdjecia[biezacy]?.id;
+  const autor = poleAutor.value.trim();
+  const tresc = poleTresc.value.trim();
+  if (!id || !autor || !tresc) return;
+  const btn = formKom.querySelector("button[type=submit]");
+  btn.disabled = true;
+  try {
+    const k = await komentarzeApi.dodaj(id, autor, tresc);
+    localStorage.setItem("galeria-autor", autor);
+    if (zdjecia[biezacy]?.id === id) {
+      listaKom.append(elementKomentarza(k));
+      listaKom.lastElementChild.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      pokazPustoJesliTrzeba();
+    }
+    liczbaKom.set(id, (liczbaKom.get(id) || 0) + 1);
+    odswiezLicznik(id);
+    poleTresc.value = "";
+    komKom.textContent = "";
+  } catch (e) {
+    komKom.className = "komunikat blad";
+    komKom.textContent = "Nie udało się dodać komentarza: " + tlumaczBlad(e);
+  } finally {
+    btn.disabled = false;
+  }
 });
 
 // ---------------------------------------------------------------------
@@ -375,6 +549,7 @@ document.addEventListener("keydown", (e) => {
 // ---------------------------------------------------------------------
 async function start() {
   if (DEMO) {
+    mojEmail = "ty@demo";
     await wczytajGalerie();
     const n = new URLSearchParams(location.search).get("otworz");
     if (n) otworz(+n);

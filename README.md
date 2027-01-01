@@ -14,6 +14,8 @@ zatwierdzone przez administratora.
 - **Miniatury:** czarno-białe, po najechaniu myszką płynnie nabierają koloru.
 - **Porównanie suwakiem:** przeciąganie myszką lub palcem, obsługa klawiatury, przejście do
   poprzedniego i następnego zdjęcia.
+- **Komentarze:** zalogowani mogą pod każdym zdjęciem dopisać, kogo rozpoznają albo gdzie je
+  zrobiono, i usuwać swoje wpisy.
 - **Logowanie bez hasła:** link przychodzi e-mailem (magic link).
 - **Kontrola dostępu:** nowa osoba po pierwszym logowaniu trafia na listę oczekujących,
   a administrator zatwierdza ją jednym kliknięciem.
@@ -30,6 +32,7 @@ zatwierdzone przez administratora.
       └────────► Supabase
                    ├─ Auth              logowanie linkiem z e-maila
                    ├─ Tabela dostep     kto jest zatwierdzony
+                   ├─ Tabela komentarze komentarze pod zdjęciami
                    └─ Storage zdjecia   prywatny magazyn zdjęć
                                         (czytać może tylko zatwierdzony użytkownik;
                                          strona dostaje tymczasowe, podpisane linki)
@@ -126,6 +129,7 @@ Po pierwszym logowaniu adres użytkownika pojawia się w tabeli `dostep` z
 
 - **Przyznanie dostępu:** Supabase → **Table Editor → dostep**, zaznacz `zatwierdzony`.
 - **Odebranie dostępu:** odznacz `zatwierdzony` albo usuń wiersz.
+- **Usunięcie dowolnego komentarza:** **Table Editor → komentarze**, zaznacz wiersz i usuń.
 
 ## Uruchamianie lokalne
 

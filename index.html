@@ -21,6 +21,7 @@
       <span class="tabliczka__ozdoba" aria-hidden="true">❦</span>
       <h1>Galeria Rodzinna</h1>
       <p>Dawne fotografie w kolorze</p>
+      <p class="tabliczka__drugi">sukcesy i porażki sztucznej inteligencji</p>
     </div>
   </header>
 
@@ -98,6 +99,24 @@
     <button class="ikona podglad__strzalka podglad__strzalka--prawo" id="podglad-nastepne" type="button" aria-label="Następne zdjęcie">›</button>
 
     <p class="podglad__pomoc">Przeciągnij suwak · ← → zmiana zdjęcia · Esc zamyka</p>
+
+    <aside class="komentarze" aria-label="Komentarze do zdjęcia">
+      <h3>Wspomnienia i komentarze</h3>
+      <ol class="komentarze__lista" id="lista-komentarzy"></ol>
+      <p class="komentarze__pusto" id="komentarze-pusto" hidden>Nikt jeszcze nic nie napisał. Może wiesz, kto jest na zdjęciu albo gdzie je zrobiono?</p>
+      <p class="komunikat" id="komunikat-komentarza" role="status"></p>
+      <form class="komentarze__formularz" id="formularz-komentarza">
+        <label class="pole">
+          <span>Podpis</span>
+          <input type="text" id="komentarz-autor" maxlength="60" required placeholder="Twoje imię" autocomplete="given-name">
+        </label>
+        <label class="pole">
+          <span>Komentarz</span>
+          <textarea id="komentarz-tresc" maxlength="1000" rows="3" required placeholder="Kogo rozpoznajesz? Gdzie to było?"></textarea>
+        </label>
+        <button class="przycisk" type="submit">Dodaj komentarz</button>
+      </form>
+    </aside>
   </div>
 
   <script type="module" src="js/aplikacja.js"></script>
