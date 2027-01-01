@@ -5,8 +5,8 @@
 //  bezpieczeństwo zapewniają reguły z pliku supabase/ustawienia.sql.
 //  NIGDY nie wklejaj tu klucza "service_role" / "secret".
 // =====================================================================
-export const SUPABASE_URL = "https://TWOJ-PROJEKT.supabase.co";
-export const SUPABASE_KLUCZ = "TWOJ-KLUCZ-ANON";
+export const SUPABASE_URL = "https://lovgwhtexbewadudzgat.supabase.co";
+export const SUPABASE_KLUCZ = "sb_publishable_iisODsTVGB9Qt2dr_Ash-Q_-y3WV_0r";
 
 // Nazwa magazynu i folderów w Supabase Storage
 export const MAGAZYN = "zdjecia";
